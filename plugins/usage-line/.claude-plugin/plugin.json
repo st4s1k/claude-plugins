@@ -1,0 +1,8 @@
+{
+  "name": "usage-line",
+  "version": "0.7.0",
+  "description": "Shows your weekly Claude usage and pace in the Claude Code footer row under the prompt, shared across open sessions via ~/.claude/usage-line/latest.json with calm pace colouring.",
+  "author": {
+    "name": "st4s1k"
+  }
+}

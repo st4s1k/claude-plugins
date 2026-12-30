@@ -1,0 +1,5 @@
+/target/
+/crates/ticketboard/target/
+/plugins/*/.claude-plugin/types/
+node_modules/
+.DS_Store

@@ -1,0 +1,8 @@
+{
+  "name": "ticketboard",
+  "version": "0.48.17",
+  "description": "A Claude Code TUI mod for tracking ticket progress across local git branches, GitHub PRs/CI, Jira, and optional WORK.md notes. Adds /ticketboard, a live read-only side pane, and a footer status line.",
+  "author": {
+    "name": "st4s1k"
+  }
+}

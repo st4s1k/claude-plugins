@@ -1,0 +1,9 @@
+{
+  "name": "skill-watch",
+  "version": "0.1.0",
+  "description": "Tells a session when a skill it already read has changed since: one line with its next prompt or tool result, no extra turn.",
+  "author": {
+    "name": "st4s1k"
+  },
+  "types": "./types/index.d.ts"
+}

@@ -1,0 +1,31 @@
+{
+  "name": "st4s1k-plugins",
+  "owner": {
+    "name": "st4s1k"
+  },
+  "metadata": {
+    "description": "Standalone Claude Code UI and workflow plugins: /ticketboard TUI pane, /handover & /settle auto-clear, weekly usage pace line, and live skill-reload alerts."
+  },
+  "plugins": [
+    {
+      "name": "ticketboard",
+      "source": "./plugins/ticketboard",
+      "description": "Read-only TUI side pane (/ticketboard) and status line tracking ticket progress across local git branches, GitHub PRs/CI, Jira, and optional WORK.md notes."
+    },
+    {
+      "name": "ticket-settle",
+      "source": "./plugins/ticket-settle",
+      "description": "Adds /handover, /settle, footer buttons, and mcp__ticket-settle__clear to save chat state, clear context, and auto-resume cleanly."
+    },
+    {
+      "name": "usage-line",
+      "source": "./plugins/usage-line",
+      "description": "Shows weekly Claude usage and calendar-pace color right under your prompt, synced across all open sessions."
+    },
+    {
+      "name": "skill-watch",
+      "source": "./plugins/skill-watch",
+      "description": "Alerts a running Claude Code session at zero extra model turns whenever a loaded SKILL.md changes on disk."
+    }
+  ]
+}

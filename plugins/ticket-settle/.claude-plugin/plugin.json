@@ -1,0 +1,8 @@
+{
+  "name": "ticket-settle",
+  "version": "0.4.0",
+  "description": "Hands a Claude Code chat over and starts it fresh, with a ticket or without one: the clear tool, /settle and /handover commands, and footer buttons under the prompt.",
+  "author": {
+    "name": "st4s1k"
+  }
+}
