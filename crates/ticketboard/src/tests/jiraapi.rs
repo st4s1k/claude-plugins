@@ -7,6 +7,11 @@ use std::path::PathBuf;
 fn env_file(temp: &Temp, name: &str, body: &str) -> PathBuf {
     let path = temp.0.join(name);
     fs::write(&path, body).expect("write env file");
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(&path, fs::Permissions::from_mode(0o600)).expect("chmod 600");
+    }
     path
 }
 
@@ -50,4 +55,43 @@ fn site_comes_from_credentials_else_config() {
         Jira::open_with_file(&empty_site, &config("")),
         Err(Fail::NoLogin(_))
     ));
+}
+
+#[test]
+fn non_https_remote_site_is_refused() {
+    let temp = Temp::new();
+    let http_site = env_file(
+        &temp,
+        "http.env",
+        "JIRA_SITE=http://jira.example\nJIRA_EMAIL=me@example.com\nJIRA_TOKEN=t\n",
+    );
+    let Err(Fail::NoLogin(line)) = Jira::open_with_file(&http_site, &config("")) else {
+        panic!("expected non-HTTPS site to be refused");
+    };
+    assert_eq!(line, NON_HTTPS);
+
+    let local = env_file(
+        &temp,
+        "local.env",
+        "JIRA_SITE=http://127.0.0.1:8080\nJIRA_EMAIL=me@example.com\nJIRA_TOKEN=t\n",
+    );
+    assert!(Jira::open_with_file(&local, &config("")).is_ok());
+}
+
+#[cfg(unix)]
+#[test]
+fn group_or_world_readable_env_file_is_refused() {
+    use std::os::unix::fs::PermissionsExt;
+    let temp = Temp::new();
+    let path = temp.0.join("open.env");
+    fs::write(
+        &path,
+        "JIRA_SITE=https://one.example\nJIRA_EMAIL=me@example.com\nJIRA_TOKEN=t\n",
+    )
+    .expect("write");
+    fs::set_permissions(&path, fs::Permissions::from_mode(0o644)).expect("chmod 644");
+    let Err(Fail::NoLogin(line)) = Jira::open_with_file(&path, &config("")) else {
+        panic!("expected world-readable jira.env to be refused");
+    };
+    assert_eq!(line, OPEN_PERMS);
 }

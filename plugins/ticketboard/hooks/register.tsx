@@ -18,7 +18,7 @@ import { board as layout, height } from './lines.ts'
 import { encode, paletteFor, spinCells } from './paint.ts'
 import { activate, askPace, board, idle, jira, look, observe, PANE, pace, press as pressed, sessionOf, sessionsView, settled, shown, viewNow, viewPress, why, wire } from './state.ts'
 import { registerTalk } from './talk.ts'
-import { message } from './text.ts'
+import { message, safeOpenTarget } from './text.ts'
 import { CLOSED_EVERY_MS, FRAME_MS, LOCAL_EVERY_TICKS, TICK_MS } from './timing.ts'
 import { KEY, OPEN_TOOL } from './tool.ts'
 import { drawWith, type Drawing } from './ui/context.ts'
@@ -200,10 +200,18 @@ async function press($: EngineInterface, what: string) {
     return
   }
   const b = board.data && board.data.ok ? board.data.buttons : { work: '' }
-  const target = what.startsWith('url:') ? what.slice(4) : what === 'open:work' ? b.work : ''
-  if (!target) return
+  const checked = safeOpenTarget(what, b.work)
+  if (!checked) return
+  if (!checked.ok) {
+    $.ui.toast(checked.error)
+    return
+  }
+  const { target } = checked
   try {
-    const r = await $.process.run(['/usr/bin/open', target], { cwd: board.cwd, timeoutMs: 10000 })
+    let r = await $.process.run(['/usr/bin/open', '--', target], { cwd: board.cwd, timeoutMs: 10000 })
+    if (r.exitCode === 127) {
+      r = await $.process.run(['xdg-open', target], { cwd: board.cwd, timeoutMs: 10000 })
+    }
     if (r.exitCode !== 0) $.ui.toast('Could not open ' + target + ' (' + r.stderr.trim() + ').')
   } catch (err) {
     $.ui.toast('Could not open ' + target + ' (' + message(err) + ').')

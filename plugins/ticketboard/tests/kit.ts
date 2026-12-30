@@ -140,7 +140,8 @@ export type Ui = Awaited<ReturnType<typeof mount>>
 export const clickHead = (ui: Ui, key: string) => ui.pointer({ type: 'down', x: 4, y: 1, button: 'left', in: 'hit-' + key })
 export const has = async (ui: Pick<Ui, 'find'>, text: string | RegExp) => expect(await ui.find({ type: 'Text', text })).toBeDefined()
 export const hasNot = async (ui: Pick<Ui, 'find'>, text: string | RegExp) => expect(await ui.find({ type: 'Text', text })).toBeUndefined()
-export const opens = (calls: Calls) => calls.runs.filter((r) => r[0] === '/usr/bin/open').map((r) => r[1])
+export const opens = (calls: Calls) =>
+  calls.runs.filter((r) => r[0] === '/usr/bin/open' || r[0] === 'xdg-open').map((r) => r.at(-1))
 // An answer the program holds back until the test lets go (world.hold)
 export const held = () => { let go!: () => void; const until = new Promise<void>((r) => { go = r }); return { until, go } }
 // Until `done` says so: the clock moved on a little at a time, so a read a timer started can finish (it awaits many

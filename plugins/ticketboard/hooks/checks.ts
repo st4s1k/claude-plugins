@@ -11,8 +11,12 @@ import { TICK_MS } from './timing.ts'
 
 // The status code of a plain GET, by curl for its time limit: a host off the VPN never answers. '' when none does
 async function httpCode($: EngineInterface, url: string): Promise<string> {
+  if (!/^https?:\/\//i.test(url)) return ''
   try {
-    const r = await $.process.run(['curl', '-s', '-o', '/dev/null', '-w', '%{http_code}', '--max-time', '20', url], { timeoutMs: 30000 })
+    const r = await $.process.run(
+      ['curl', '-s', '-o', '/dev/null', '-w', '%{http_code}', '--max-time', '20', '--proto', '=http,https', '--max-redirs', '0', '--', url],
+      { timeoutMs: 30000 },
+    )
     const code = r.exitCode === 0 ? r.stdout.trim() : ''
     return /^[1-5]\d\d$/.test(code) ? code : ''
   } catch {

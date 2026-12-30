@@ -13,6 +13,10 @@ const LONG: Duration = Duration::from_secs(60);
 
 pub const NO_LOGIN: &str =
     "no Jira login: set JIRA_SITE, JIRA_EMAIL and JIRA_TOKEN (or save them in ~/.config/ticketboard/jira.env)";
+pub const OPEN_PERMS: &str =
+    "jira.env permissions are too open: run chmod 600 ~/.config/ticketboard/jira.env";
+pub const NON_HTTPS: &str =
+    "refusing non-HTTPS Jira site: set JIRA_SITE to an https:// URL";
 const LOGIN_HINT: &str = "check JIRA_EMAIL and JIRA_TOKEN (or ~/.config/ticketboard/jira.env)";
 
 pub struct Login {
@@ -41,15 +45,22 @@ impl Credentials {
         }
     }
 
-    fn from_file(path: &Path) -> Credentials {
+    fn from_file(path: &Path) -> Result<Credentials, Fail> {
+        #[cfg(unix)]
+        if let Ok(meta) = fs::metadata(path) {
+            use std::os::unix::fs::PermissionsExt;
+            if meta.permissions().mode() & 0o077 != 0 {
+                return Err(Fail::NoLogin(OPEN_PERMS.into()));
+            }
+        }
         let Ok(text) = fs::read_to_string(path) else {
-            return Credentials {
+            return Ok(Credentials {
                 site: None,
                 email: None,
                 token: None,
-            };
+            });
         };
-        Self::parse(&text)
+        Ok(Self::parse(&text))
     }
 
     fn parse(text: &str) -> Credentials {
@@ -104,12 +115,17 @@ pub struct Jira {
 
 impl Jira {
     pub fn open(config: &Config) -> Result<Jira, Fail> {
+        let env_creds = Credentials::from_env();
+        if env_creds.email.is_some() && env_creds.token.is_some() {
+            return Self::open_from(env_creds, config);
+        }
         let file = home().join(".config/ticketboard/jira.env");
-        Self::open_from(Credentials::from_env().or(Credentials::from_file(&file)), config)
+        let file_creds = Credentials::from_file(&file)?;
+        Self::open_from(env_creds.or(file_creds), config)
     }
 
     pub fn open_with_file(env_file: &Path, config: &Config) -> Result<Jira, Fail> {
-        Self::open_from(Credentials::from_file(env_file), config)
+        Self::open_from(Credentials::from_file(env_file)?, config)
     }
 
     fn open_from(saved: Credentials, config: &Config) -> Result<Jira, Fail> {
@@ -124,6 +140,12 @@ impl Jira {
 
     pub fn with(site: &str, login: Login) -> Result<Jira, Fail> {
         let site = site.trim().trim_end_matches('/').to_string();
+        let allowed = site.starts_with("https://")
+            || site.starts_with("http://127.0.0.1")
+            || site.starts_with("http://localhost");
+        if !allowed {
+            return Err(Fail::NoLogin(NON_HTTPS.into()));
+        }
         let http = Client::builder()
             .timeout(LONG)
             .build()

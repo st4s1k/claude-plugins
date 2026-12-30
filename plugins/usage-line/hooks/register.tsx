@@ -73,7 +73,7 @@ async function redraw($: EngineInterface) {
 // Weekly usage (and optional model-scoped limit) from Anthropic's OAuth usage endpoint. Claude Code's own login token is
 // read from macOS Keychain fresh on each call and piped to curl via stdin (-K -), never passed as an argument or written to disk.
 const READ_OAUTH = `
-T=$(/usr/bin/security find-generic-password -s 'Claude Code-credentials' -w 2>/dev/null | /usr/bin/plutil -extract claudeAiOauth.accessToken raw -o - - 2>/dev/null)
+T=$(/usr/bin/security find-generic-password -s 'Claude Code-credentials' -w 2>/dev/null | /usr/bin/plutil -extract claudeAiOauth.accessToken raw -o - - 2>/dev/null | /usr/bin/tr -d '\r\n"')
 [ -n "$T" ] || exit 3
 V=$(claude --version 2>/dev/null | /usr/bin/awk '{print $1; exit}')
 printf 'header = "Authorization: Bearer %s"\n' "$T" | /usr/bin/curl -sS --max-time 10 -K - \

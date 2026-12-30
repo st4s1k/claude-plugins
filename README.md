@@ -64,7 +64,7 @@ Optional `~/.config/ticketboard/config.json`:
 }
 ```
 
-For live Jira status and comments, export `JIRA_EMAIL` and `JIRA_TOKEN` (and optionally `JIRA_SITE`) or save them to `~/.config/ticketboard/jira.env`.
+For live Jira status and comments, export `JIRA_EMAIL` and `JIRA_TOKEN` (and optionally `JIRA_SITE`, must be `https://`) or save them to `~/.config/ticketboard/jira.env` with `chmod 600 ~/.config/ticketboard/jira.env`. Story folders live under `<tickets_dir>/<repo-name>/<KEY>/` (with optional `WORK.md` and Jira XML exports).
 
 ---
 

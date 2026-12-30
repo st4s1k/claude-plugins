@@ -13,3 +13,19 @@ export const hhmm = (ms: number): string => {
   return two(d.getHours()) + ':' + two(d.getMinutes())
 }
 export const pausedLine = (at: number): string => 'Paused by you at ' + hhmm(at)
+
+// Validates a link/file target before passing to OS open/xdg-open. Pure.
+export function safeOpenTarget(what: string, workPath: string): { ok: true; target: string } | { ok: false; error: string } | null {
+  if (what.startsWith('url:')) {
+    const target = what.slice(4)
+    if (!target) return null
+    if (!/^https?:\/\//i.test(target)) return { ok: false, error: 'Refused to open non-HTTP URL: ' + target }
+    return { ok: true, target }
+  }
+  if (what === 'open:work') {
+    if (!workPath) return null
+    if (workPath.startsWith('-')) return { ok: false, error: 'Refused to open path starting with "-": ' + workPath }
+    return { ok: true, target: workPath }
+  }
+  return null
+}

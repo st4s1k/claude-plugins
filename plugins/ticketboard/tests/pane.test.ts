@@ -1,6 +1,7 @@
 // The mod as a session runs it: where it starts, the command, the tool, the pane's presses, its clock and its spinners
 import { expect, test } from 'claude-code/testing'
 import { allRows, board, cardWidth } from '../hooks/lines.ts'
+import { safeOpenTarget } from '../hooks/text.ts'
 import { asks, BOARD, callTool, called, command, CWD, ghAsked, has, hasNot, mount, opened, opens, picked, said, sees, settle, start, stubs } from './kit.ts'
 import { BIN } from './engine.ts'
 
@@ -257,4 +258,22 @@ test('a card scrolled partly away keeps its hit layer to the rows that show, so 
   await ui.unmount()
   const scrolled = await mount($, 95, 'terminal', 5)
   expect((await scrolled.find({ key: 'hl-stories' }))?.props?.top).toBe(4)   // its first 4 rows above the window (0.28.4)
+})
+
+test('non-HTTP url targets and leading-dash work paths are refused', () => {
+  for (const bad of ['file:///etc/passwd', '-a Calculator', 'smb://evil.example/share', 'javascript:alert(1)']) {
+    expect(safeOpenTarget('url:' + bad, '')).toEqual({ ok: false, error: 'Refused to open non-HTTP URL: ' + bad })
+  }
+  expect(safeOpenTarget('url:https://github.example/org/repo/pull/1', '')).toEqual({
+    ok: true,
+    target: 'https://github.example/org/repo/pull/1',
+  })
+  expect(safeOpenTarget('open:work', '-evil')).toEqual({
+    ok: false,
+    error: 'Refused to open path starting with "-": -evil',
+  })
+  expect(safeOpenTarget('open:work', '/tickets/WORK.md')).toEqual({
+    ok: true,
+    target: '/tickets/WORK.md',
+  })
 })
